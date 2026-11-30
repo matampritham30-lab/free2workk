@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="Free2Work: request plumbing, electrical, cleaning, AC, appliance, carpentry, painting and pet care in Bengaluru.">
+  <title>Free2Work – Home services in Bengaluru</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛠️%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-view="home">
+<a class="skip" href="#services">Skip to services</a>
+
+<header class="site">
+  <a class="brand" href="#top" id="brand">Free2<span>Work</span></a>
+  <nav aria-label="Main">
+    <a href="#services" data-home>Services</a>
+    <a href="#how" data-home>How it works</a>
+    <a href="#coverage" data-home>Coverage</a>
+  </nav>
+  <div class="actions">
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch colour theme">◐</button>
+    <button class="btn ghost" id="dashBtn" type="button" hidden>My dashboard <span class="badge" id="unread" hidden>0</span></button>
+    <button class="btn ghost" id="logoutBtn" type="button" hidden>Sign out</button>
+    <button class="btn" id="signInBtn" type="button">Sign in</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero view-home">
+    <div class="hero-copy">
+      <h1>Home repairs and care in Bengaluru, requested in a minute.</h1>
+      <p class="lede">Choose a service, tell us what is wrong and when you are free. Your request stays <strong>Pending</strong> until a professional confirms availability. We never promise an arrival time we have not confirmed.</p>
+      <form class="search" id="searchForm" role="search">
+        <label class="sr" for="q">Search services</label>
+        <input id="q" type="search" placeholder="Try “leaking tap” or “AC service”" autocomplete="off">
+        <label class="sr" for="areaPick">Your locality</label>
+        <select id="areaPick"><option value="">Any locality</option>{% for a in areas %}<option>{{ a }}</option>{% endfor %}</select>
+        <button class="btn" type="submit">Find a service</button>
+      </form>
+      <button class="link" id="introReplay" type="button">▶ Watch our welcome video</button>
+    </div>
+    <aside class="slots" aria-labelledby="slotsTitle">
+      <h2 id="slotsTitle">Request windows <span id="slotsDay"></span></h2>
+      <ul id="slotList" class="slot-list"><li class="muted">Loading…</li></ul>
+      <p class="fine" id="slotNote"></p>
+    </aside>
+  </section>
+
+  <section id="services" class="block view-home">
+    <div class="block-head"><h2>Services</h2><p id="svcCount" class="muted" aria-live="polite"></p></div>
+    <div id="serviceGrid" class="grid"></div>
+  </section>
+
+  <section id="how" class="block view-home">
+    <h2>How a request works</h2>
+    <ol class="steps">
+      <li><strong>Pick a service.</strong> Compare starting prices and durations.</li>
+      <li><strong>Verify.</strong> Sign in with Google or confirm your email with a one-time code.</li>
+      <li><strong>Send your request.</strong> Address, a slot at least 3 hours away, and what needs doing.</li>
+      <li><strong>Wait for confirmation.</strong> We update your dashboard when a professional is available.</li>
+      <li><strong>Review.</strong> Once a job is marked Completed you can leave a verified review.</li>
+    </ol>
+  </section>
+
+  <section id="coverage" class="block view-home">
+    <h2>Where we work</h2>
+    <p class="muted">Bengaluru localities covered today. More are added as professionals join.</p>
+    <ul class="chips">{% for a in areas %}<li>{{ a }}</li>{% endfor %}</ul>
+  </section>
+
+  <section id="dashboard" class="block view-dashboard" aria-labelledby="dashTitle">
+    <div class="block-head"><h2 id="dashTitle">My dashboard</h2><button class="btn ghost" id="backHome" type="button">Back to services</button></div>
+    <div class="dash">
+      <div>
+        <h3>Booking requests</h3>
+        <div id="bookingList" class="stack"></div>
+      </div>
+      <div>
+        <div class="block-head tight"><h3>Notifications</h3><button class="link" id="readAll" type="button">Mark all read</button></div>
+        <div id="noteList" class="stack"></div>
+        <h3>Saved addresses</h3>
+        <div id="addrList" class="stack"></div>
+        <form id="addrForm" class="form compact">
+          <h4>Add an address</h4>
+          <label>Label<input name="label" maxlength="50" placeholder="Home, Office…"></label>
+          <label>Address<input name="address" required minlength="8" maxlength="250" autocomplete="street-address"></label>
+          <div class="row"><label>Locality<select name="locality" required>{% for a in areas %}<option>{{ a }}</option>{% endfor %}</select></label>
+          <label>PIN code<input name="pincode" required inputmode="numeric" pattern="\d{6}" maxlength="6"></label></div>
+          <button class="btn" type="submit">Save address</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <p>Free2Work is a development build. Sample feedback is labelled as sample and is not counted in ratings. Payments, live dispatch and provider tools are not part of this release.</p>
+</footer>
+
+<!-- Sign in -->
+<dialog id="authDlg" aria-labelledby="authTitle">
+  <form method="dialog" class="dlg-head"><h2 id="authTitle">Sign in to continue</h2><button class="icon-btn" aria-label="Close">✕</button></form>
+  <div id="googleRow" hidden><a class="btn ghost wide" href="/auth/google">Continue with Google</a><p class="divider"><span>or use email</span></p></div>
+  <form id="otpSend" class="form">
+    <label>Full name<input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
+    <label>Mobile number<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></label>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <p class="fine">We email a 6-digit code that expires in 5 minutes.</p>
+    <button class="btn wide" type="submit">Send code</button>
+  </form>
+  <form id="otpVerify" class="form" hidden>
+    <p id="otpInfo" class="muted"></p>
+    <label>Verification code<input name="otp" required inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code"></label>
+    <button class="btn wide" type="submit">Verify and continue</button>
+    <button class="link" id="otpResend" type="button">Send a new code</button>
+  </form>
+  <p class="error" id="authErr" role="alert"></p>
+</dialog>
+
+<!-- Welcome video -->
+<dialog id="introDlg" class="intro" aria-labelledby="introTitle">
+  <form method="dialog" class="dlg-head"><h2 id="introTitle">Welcome to Free2Work</h2><button class="icon-btn" aria-label="Close video">✕</button></form>
+  <div class="intro-frame">
+    <video id="introVideo" playsinline muted preload="auto" controls poster="{{ url_for('static', filename='video/welcome-poster.jpg') }}">
+      <source src="{{ url_for('static', filename='video/welcome.mp4') }}" type="video/mp4">
+      Your browser cannot play this video.
+    </video>
+  </div>
+  <div class="intro-actions">
+    <button class="btn ghost" id="introSound" type="button">🔊 Turn sound on</button>
+    <button class="btn" id="introSkip" type="button">Continue to site</button>
+  </div>
+</dialog>
+
+<!-- Service details -->
+<dialog id="svcDlg" aria-labelledby="svcTitle">
+  <form method="dialog" class="dlg-head"><h2 id="svcTitle"></h2><button class="icon-btn" aria-label="Close">✕</button></form>
+  <div id="svcBody"></div>
+</dialog>
+
+<!-- Booking -->
+<dialog id="bookDlg" aria-labelledby="bookTitle">
+  <form method="dialog" class="dlg-head"><h2 id="bookTitle"></h2><button class="icon-btn" aria-label="Close">✕</button></form>
+  <form id="bookForm" class="form">
+    <label id="savedWrap" hidden>Use a saved address<select id="savedPick"></select></label>
+    <label>Address<input name="address" required minlength="8" maxlength="250" placeholder="Flat / house, street, landmark"></label>
+    <div class="row"><label>Locality<select name="locality" required>{% for a in areas %}<option>{{ a }}</option>{% endfor %}</select></label>
+    <label>PIN code<input name="pincode" required inputmode="numeric" pattern="\d{6}" maxlength="6"></label></div>
+    <div class="row"><label>Date<input name="date" type="date" required></label>
+    <label>Time window<select name="time" required></select></label></div>
+    <p class="fine" id="slotHint"></p>
+    <label>What needs doing?<textarea name="problem" required minlength="5" maxlength="1000" rows="3"></textarea></label>
+    <label>Access notes (optional)<input name="instructions" maxlength="500" placeholder="Gate code, parking, pets…"></label>
+    <label class="check"><input type="checkbox" name="save" value="1"> Save this address for next time</label>
+    <button class="btn wide" type="submit">Send request</button>
+  </form>
+</dialog>
+
+<!-- Reschedule -->
+<dialog id="reDlg" aria-labelledby="reTitle">
+  <form method="dialog" class="dlg-head"><h2 id="reTitle">Reschedule request</h2><button class="icon-btn" aria-label="Close">✕</button></form>
+  <form id="reForm" class="form">
+    <div class="row"><label>Date<input name="date" type="date" required></label>
+    <label>Time window<select name="time" required></select></label></div>
+    <button class="btn wide" type="submit">Save new time</button>
+  </form>
+</dialog>
+
+<!-- Review -->
+<dialog id="revDlg" aria-labelledby="revTitle">
+  <form method="dialog" class="dlg-head"><h2 id="revTitle">Review your service</h2><button class="icon-btn" aria-label="Close">✕</button></form>
+  <form id="revForm" class="form">
+    <div class="row three">
+      <label>Overall<select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+      <label>Quality<select name="quality"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+      <label>Professionalism<select name="professionalism"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+    </div>
+    <label>Your feedback<textarea name="comment" required minlength="10" maxlength="1000" rows="4"></textarea></label>
+    <button class="btn wide" type="submit">Submit review</button>
+  </form>
+</dialog>
+
+<!-- Assistant -->
+<button id="chatBtn" class="chat-fab" type="button" aria-expanded="false" aria-controls="chatPanel">Ask Free2Work</button>
+<section id="chatPanel" class="chat" hidden aria-label="Free2Work assistant">
+  <header>
+    <strong>Assistant</strong>
+    <select id="chatRole" aria-label="I am a"><option value="customer">Customer</option><option value="worker">Professional</option></select>
+    <select id="chatLang" aria-label="Language"><option value="en">English</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option></select>
+    <button class="icon-btn" id="chatClose" type="button" aria-label="Close assistant">✕</button>
+  </header>
+  <div id="chatLog" class="chat-log" aria-live="polite"></div>
+  <div id="chatQuick" class="chat-quick"></div>
+  <form id="chatForm" class="chat-form"><label class="sr" for="chatInput">Message</label><input id="chatInput" maxlength="500" autocomplete="off" placeholder="Ask about services, prices, booking…"><button class="btn" type="submit">Send</button></form>
+</section>
+
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">Free2Work needs JavaScript to browse and book services.</p></noscript>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
